@@ -12,8 +12,10 @@ from libs.prefect_utils.secrets import (
 )
 from libs.prefect_utils.secrets import functions as secret_functions
 
+pytestmark = pytest.mark.usefixtures("clear_secret_cache")
 
-@pytest.fixture(autouse=True)
+
+@pytest.fixture
 def clear_secret_cache() -> Iterator[None]:
     """Do not leak process-cached credentials across tests."""
     secret_functions._secret_values.clear()

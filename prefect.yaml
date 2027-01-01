@@ -1,6 +1,6 @@
 ---
 name: newman-labs
-prefect-version: 3.8.3
+prefect-version: 3.10.0
 
 build: null
 push: null
@@ -13,8 +13,8 @@ pull:
   - prefect.deployments.steps.run_shell_script:
       directory: "{{ git-clone.directory }}"
       script: |
-        uv export --locked --no-dev --no-emit-project --output-file /tmp/requirements.txt
-        uv pip install --system --torch-backend cpu --requirements /tmp/requirements.txt
+        uv export --quiet --locked --no-dev --no-emit-project --output-file /tmp/requirements.txt
+        uv pip install --quiet --system --torch-backend cpu --requirements /tmp/requirements.txt
 
 definitions:
   work_pool: &managed_work_pool

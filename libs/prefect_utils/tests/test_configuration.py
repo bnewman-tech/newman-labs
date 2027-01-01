@@ -12,7 +12,7 @@ def test_prod_runtime_uses_versioned_managed_artifacts() -> None:
     configuration_path = Path(__file__).resolve().parents[3] / "prefect.yaml"
     configuration = yaml.safe_load(configuration_path.read_text())
 
-    assert configuration["prefect-version"] == "3.8.3"
+    assert configuration["prefect-version"] == "3.10.0"
     clone_configuration = configuration["pull"][0]["prefect.deployments.steps.git_clone"]
     assert clone_configuration == {
         "id": "git-clone",
@@ -36,5 +36,5 @@ def test_prod_runtime_uses_versioned_managed_artifacts() -> None:
     }
 
     install_script = configuration["pull"][1]["prefect.deployments.steps.run_shell_script"]["script"]
-    assert "uv export --locked --no-dev" in install_script
-    assert "uv pip install --system --torch-backend cpu" in install_script
+    assert "uv export --quiet --locked --no-dev" in install_script
+    assert "uv pip install --quiet --system --torch-backend cpu" in install_script

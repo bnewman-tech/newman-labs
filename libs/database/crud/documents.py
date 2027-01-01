@@ -550,14 +550,7 @@ async def find_similar_document_chunks(
         .cosine_distance(query_vector)
         .label("cosine_distance")
     )
-    statement: Select[
-        tuple[
-            DocumentChunkRecord,
-            UUID,
-            DocumentEmbeddingRecord,
-            float,
-        ]
-    ] = (
+    statement: Select[DocumentChunkRecord, UUID, DocumentEmbeddingRecord, float] = (
         select(
             DocumentChunkRecord,
             DocumentParseRecord.document_id,

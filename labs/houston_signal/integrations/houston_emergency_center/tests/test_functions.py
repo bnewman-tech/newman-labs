@@ -191,3 +191,16 @@ def test_prepare_houston_emergency_center_snapshot_rejects_future_call_times() -
             records=[incident],
             observed_at=observed_at,
         )
+
+
+def test_snapshot_preserves_late_cross_street() -> None:
+    """Sparse street names may first appear beyond the initial sample."""
+    incident = parse_houston_emergency_center_active_incidents(source_payload())[0]
+    missing = incident.model_copy(update={"cross_street": None})
+    named = incident.model_copy(update={"source_incident_id": 999, "cross_street": "newman"})
+
+    frame = prepare_houston_emergency_center_snapshot(
+        records=[missing] * 100 + [named], observed_at=datetime(2026, 7, 21, 16, 0, tzinfo=UTC)
+    )
+
+    assert frame["cross_street"].drop_nulls().to_list() == ["newman"]

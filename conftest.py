@@ -11,7 +11,7 @@ from libs.database.functions import dispose_api_engine, get_test_database_url
 models.ALLOW_MODEL_REQUESTS = False
 
 
-@pytest.fixture(autouse=True)
+@pytest.fixture(autouse=True)  # ruff: ignore[pytest-fixture-autouse] - Every event loop must release its pool.
 async def dispose_database_pool() -> AsyncGenerator[None]:
     """Prevent the cached API engine from leaking across tests or event loops."""
     yield

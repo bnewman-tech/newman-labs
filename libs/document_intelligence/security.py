@@ -128,7 +128,7 @@ def _scan_document(
                 scanner_version=DOCUMENT_SECURITY_SCANNER_VERSION,
                 verdict=SecurityVerdict.TIMEOUT,
             )
-        except Exception:  # ruff: ignore[blind-except] - infrastructure fails closed.
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception] - infrastructure fails closed.
             if process.is_alive():
                 process.kill()
             process.join()
@@ -210,7 +210,7 @@ def _scan_document_process(*, connection: Connection) -> None:
                         findings=sorted({finding.title for finding in report.findings}),
                     )
                 )
-            except Exception:  # ruff: ignore[blind-except] - scan fails closed.
+            except Exception:  # ruff: ignore[catch-exception-or-base-exception] - scan fails closed.
                 connection.send(
                     DocumentSecurityScan(
                         scanner_name=DOCUMENT_SECURITY_SCANNER_NAME,

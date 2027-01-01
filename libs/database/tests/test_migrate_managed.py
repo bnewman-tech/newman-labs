@@ -14,7 +14,13 @@ from libs.database.scripts import migrate_managed
 def _result(*, row: tuple[object, ...] | None = None, revisions: list[str] | None = None) -> MagicMock:
     result = MagicMock()
     if row is not None:
-        result.one.return_value = row
+        result.mappings.return_value.one.return_value = dict(
+            zip(
+                ("has_alembic_version", "has_ingestion_run", "has_document", "application_table_count"),
+                row,
+                strict=True,
+            )
+        )
     if revisions is not None:
         result.scalars.return_value.all.return_value = revisions
     return result

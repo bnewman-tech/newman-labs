@@ -85,7 +85,7 @@ async def run_model_smoke_matrix(
                 raise RuntimeError(  # ruff: ignore[raise-within-try] - Include contract failures in the provider report.
                     "Model returned without calling the required tool"
                 )
-        except Exception as exception:  # ruff: ignore[blind-except] - Report every provider before failing the matrix.
+        except Exception as exception:  # ruff: ignore[catch-exception-or-base-exception] - Report every provider before failing the matrix.
             failure = f"{configured_model.value}: {type(exception).__name__}: {exception}"
             failures.append(failure)
             print(f"FAIL {failure}")

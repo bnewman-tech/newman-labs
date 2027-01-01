@@ -160,13 +160,16 @@ def prepare_houston_emergency_center_snapshot(
         raise ValueError(
             f"Houston Emergency Center incident {future_incident.source_incident_id} has a future CALL_TIME"
         )
-    return pl.DataFrame([
-        {
-            **record.model_dump(),
-            "incident_id": record.incident_id,
-            "meaningful_hash": record.meaningful_hash(),
-            "last_seen_at": observed_at,
-            "ingested_at": observed_at,
-        }
-        for record in records
-    ]).unique(subset=["incident_id"], keep="last", maintain_order=True)
+    return pl.DataFrame(
+        [
+            {
+                **record.model_dump(),
+                "incident_id": record.incident_id,
+                "meaningful_hash": record.meaningful_hash(),
+                "last_seen_at": observed_at,
+                "ingested_at": observed_at,
+            }
+            for record in records
+        ],
+        infer_schema_length=None,
+    ).unique(subset=["incident_id"], keep="last", maintain_order=True)
