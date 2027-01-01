@@ -8,9 +8,6 @@ resolution-markers = [
     "sys_platform == 'darwin'",
 ]
 
-[manifest]
-overrides = [{ name = "opencv-python", marker = "sys_platform == 'never'" }]
-
 [[package]]
 name = "accelerate"
 version = "1.16.0"

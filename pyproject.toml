@@ -56,13 +56,6 @@ analytics-release = [
 default-groups = []
 package = false
 
-# RapidOCR declares the desktop OpenCV wheel, which requires libGL. The false
-# platform marker removes it while the project installs the server-safe wheel.
-# Keep this string form compatible with FastAPI Cloud's uv builder.
-override-dependencies = [
-    "opencv-python ; sys_platform == 'never'",
-]
-
 # Docling runs on CPU in managed environments.
 [tool.uv.sources]
 torch = { index = "pytorch-cpu" }
