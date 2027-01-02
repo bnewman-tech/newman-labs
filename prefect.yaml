@@ -1,20 +1,21 @@
 ---
 name: newman-labs
-prefect-version: 3.8.3
+prefect-version: 3.10.0
 
 build: null
 push: null
 
 pull:
-  - prefect.deployments.steps.git_clone:
+  - &checkout
+    prefect.deployments.steps.git_clone:
       id: git-clone
       repository: https://github.com/bnewman-tech/newman-labs.git
       commit_sha: "{{ $GITHUB_SHA }}"
   - prefect.deployments.steps.run_shell_script:
       directory: "{{ git-clone.directory }}"
       script: |
-        uv export --locked --no-dev --no-emit-project --output-file /tmp/requirements.txt
-        uv pip install --system --torch-backend cpu --requirements /tmp/requirements.txt
+        uv export --quiet --locked --no-dev --no-emit-project --output-file /tmp/requirements.txt
+        uv pip install --quiet --system --requirements /tmp/requirements.txt
 
 definitions:
   work_pool: &managed_work_pool
@@ -25,6 +26,13 @@ definitions:
 
 deployments:
   - name: invoice-extraction-prod
+    pull:
+      - *checkout
+      - prefect.deployments.steps.run_shell_script:
+          directory: "{{ git-clone.directory }}"
+          script: |
+            uv export --quiet --locked --no-dev --group documents --no-emit-project --output-file /tmp/requirements.txt
+            uv pip install --quiet --system --torch-backend cpu --requirements /tmp/requirements.txt
     version: "{{ $GITHUB_SHA }}"
     description: Process public invoice uploads on isolated managed compute.
     tags:

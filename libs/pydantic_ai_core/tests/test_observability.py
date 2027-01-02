@@ -11,8 +11,10 @@ from libs.core.dependencies import EnvironmentMode
 from libs.prefect_utils.secrets import PrefectSecret
 from libs.pydantic_ai_core import observability
 
+pytestmark = pytest.mark.usefixtures("reset_logfire_configuration")
 
-@pytest.fixture(autouse=True)
+
+@pytest.fixture
 def reset_logfire_configuration() -> Iterator[None]:
     """Keep process-wide Logfire state isolated between tests."""
     observability._LOGFIRE_CONFIGURED.clear()

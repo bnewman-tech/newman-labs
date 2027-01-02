@@ -116,15 +116,18 @@ def prepare_houston_311_snapshot(
 
     return (
         pl
-        .DataFrame([
-            {
-                **record.model_dump(),
-                "meaningful_hash": record.meaningful_hash(),
-                "last_seen_at": observed_at,
-                "ingested_at": observed_at,
-            }
-            for record in records
-        ])
+        .DataFrame(
+            [
+                {
+                    **record.model_dump(),
+                    "meaningful_hash": record.meaningful_hash(),
+                    "last_seen_at": observed_at,
+                    "ingested_at": observed_at,
+                }
+                for record in records
+            ],
+            infer_schema_length=None,
+        )
         .sort("source_object_id")
         .unique(
             subset=["case_number"],

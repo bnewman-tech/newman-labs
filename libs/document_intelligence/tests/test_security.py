@@ -3,6 +3,7 @@
 import asyncio
 import os
 import threading
+from importlib.metadata import version
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
@@ -254,7 +255,7 @@ def test_security_process_requires_vendored_yara(
     connection.send.assert_called_once_with(
         DocumentSecurityScan(
             scanner_name=security.DOCUMENT_SECURITY_SCANNER_NAME,
-            scanner_version=security.DOCUMENT_SECURITY_SCANNER_VERSION,
+            scanner_version=version("doc-firewall"),
             verdict=SecurityVerdict.ALLOW,
             risk_score=0.0,
             findings=["YARA Rule Match: newman"],
@@ -284,7 +285,7 @@ def test_security_process_blocks_yara_before_docfirewall(
     connection.send.assert_called_once_with(
         DocumentSecurityScan(
             scanner_name=security.DOCUMENT_SECURITY_SCANNER_NAME,
-            scanner_version=security.DOCUMENT_SECURITY_SCANNER_VERSION,
+            scanner_version=version("doc-firewall"),
             verdict=SecurityVerdict.BLOCK,
             risk_score=1.0,
             findings=["YARA Rule Match: newman_test_rule"],
@@ -328,7 +329,7 @@ def test_security_process_preserves_docfirewall_verdict(
     connection.send.assert_called_once_with(
         DocumentSecurityScan(
             scanner_name=security.DOCUMENT_SECURITY_SCANNER_NAME,
-            scanner_version=security.DOCUMENT_SECURITY_SCANNER_VERSION,
+            scanner_version=version("doc-firewall"),
             verdict=expected_verdict,
             risk_score=risk_score,
             findings=["PDF White-on-White Stealth Text"],

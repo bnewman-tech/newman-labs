@@ -12,13 +12,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verify:
-    name: Verify pull request
+  tests:
+    name: Application and database tests
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:
       postgres:
-        image: pgvector/pgvector:0.8.6-pg18-bookworm@sha256:2ba9ca5f2e7daa0f0e7723cba1ee9167bab54efd3640516a44ac1a928dd67e7a
+        image: pgvector/pgvector:1.0.0-pg18-bookworm@sha256:a4ef0e037c156e06c65a59e5633ef42cb70bf7c4008a48b2d36ebad76aa34784
         env:
           POSTGRES_DB: newman_labs_test
           POSTGRES_PASSWORD: postgres
@@ -40,25 +40,38 @@ jobs:
       PGUSER: postgres
 
     steps:
-      - name: Check out repository
+      - &checkout
+        name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Set up Python and uv
-        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+      - &setup-uv
+        name: Set up Python and uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.13"
           enable-cache: true
-          version: "0.12.5"
+          version: "0.14.0"
+
+      - name: Check the default runtime without document processing
+        run: |
+          uv sync --locked --no-dev
+          uv run --no-sync python - <<'PYTHON'
+          import asyncio
+          from importlib.util import find_spec
+
+          import apps.labs.main
+          from libs.prefect_utils.deployments.functions import configured_prefect_deployments, load_prefect_configuration
+
+          config = asyncio.run(load_prefect_configuration())
+          asyncio.run(configured_prefect_deployments(configuration=config))
+          for module in ("PIL", "docling", "doc_firewall", "torch", "torchvision", "cv2", "onnxruntime", "sentence_transformers"):
+              assert find_spec(module) is None, module
+          PYTHON
 
       - name: Install locked dependencies
         run: uv sync --locked --all-groups
-
-      - name: Audit GitHub Actions
-        run: uv run --no-sync zizmor --strict-collection --min-severity=low --format=github .
-        env:
-          GH_TOKEN: ${{ github.token }}
 
       - name: Check Python formatting
         run: uv run --no-sync ruff format --check .
@@ -68,15 +81,6 @@ jobs:
 
       - name: Type-check all rules
         run: uv run --no-sync ty check --error all
-
-      - name: Audit locked production dependencies
-        run: |
-          uv export --quiet --locked --no-dev --no-emit-project \
-            --output-file /tmp/newman-labs-requirements.txt
-          uv run --no-sync pip-audit \
-            --requirement /tmp/newman-labs-requirements.txt \
-            --disable-pip \
-            --progress-spinner off
 
       - name: Apply database migrations
         run: uv run --no-sync alembic upgrade head
@@ -95,3 +99,39 @@ jobs:
           uv run --no-sync alembic downgrade base
           uv run --no-sync alembic upgrade head
           uv run --no-sync alembic check
+
+  security:
+    name: Security audits
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - *setup-uv
+      - name: Install locked audit tools
+        run: uv sync --locked --only-group dev
+
+      - name: Audit GitHub Actions
+        run: uv run --no-sync zizmor --strict-collection --min-severity=low --format=github .
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Audit locked production dependencies
+        run: |
+          uv export --quiet --locked --no-dev --group documents --no-emit-project \
+            --output-file /tmp/newman-labs-requirements.txt
+          uv run --no-sync pip-audit \
+            --requirement /tmp/newman-labs-requirements.txt \
+            --disable-pip \
+            --progress-spinner off
+
+  verify:
+    name: Verify pull request
+    needs: [tests, security]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require both jobs to pass
+        run: |
+          test "${{ needs.tests.result }}" = success
+          test "${{ needs.security.result }}" = success

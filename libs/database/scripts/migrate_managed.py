@@ -67,23 +67,18 @@ async def migrate_managed_database() -> None:
                     ) AS application_table_count
                 """
             )
-            (
-                has_version,
-                has_ingestion_run,
-                has_document,
-                application_table_count,
-            ) = state.one()
-            if has_version:
+            schema = state.mappings().one()
+            if schema["has_alembic_version"]:
                 revisions = await connection.exec_driver_sql("SELECT version_num FROM public.alembic_version")
                 current_revisions = revisions.scalars().all()
-                current_schema = has_ingestion_run and has_document
+                current_schema = schema["has_ingestion_run"] and schema["has_document"]
                 if len(current_revisions) != 1 or current_revisions[0] not in known_revisions or not current_schema:
                     raise RuntimeError(
                         "Managed database migration history or required schema is "
                         "inconsistent; retained database recovery requires operator "
                         "review"
                     )
-            elif application_table_count:
+            elif schema["application_table_count"]:
                 raise RuntimeError(
                     "Managed database has application tables without Alembic history; recovery requires operator review"
                 )

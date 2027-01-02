@@ -180,3 +180,16 @@ def test_prepare_snapshot_rejects_future_created_dates() -> None:
 
     with pytest.raises(ValueError, match="future CREATED_ON"):
         prepare_houston_311_snapshot(records=[record], observed_at=observed_at)
+
+
+def test_snapshot_preserves_late_optional_timestamps() -> None:
+    """The first hundred cases may all be open and have no deadline."""
+    record = fixture_records()[0]
+    observed_at = datetime(2026, 7, 21, tzinfo=UTC)
+    pending = record.model_copy(update={"closed_at": None, "due_at": None})
+    closed = record.model_copy(update={"case_number": "newman", "closed_at": observed_at, "due_at": observed_at})
+
+    frame = prepare_houston_311_snapshot(records=[pending] * 100 + [closed], observed_at=observed_at)
+
+    assert frame["closed_at"].drop_nulls().to_list() == [observed_at]
+    assert frame["due_at"].drop_nulls().to_list() == [observed_at]

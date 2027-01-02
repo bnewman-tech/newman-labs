@@ -41,7 +41,7 @@ Run the sample PDFs configured in `labs/invoice_parser/scripts/extract.py`
 through the managed development workflow with:
 
 ```bash
-uv run python -m labs.invoice_parser.scripts.extract
+uv run --group documents python -m labs.invoice_parser.scripts.extract
 ```
 
 ## Contract

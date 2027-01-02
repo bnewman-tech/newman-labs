@@ -2,7 +2,7 @@
 
 import asyncio
 import secrets
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 import logfire
@@ -46,7 +46,7 @@ MAX_REQUEST_BODY_BYTES = PDF_MAX_FILE_SIZE_BYTES + 64 * 1024
 
 
 @asynccontextmanager
-async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
     """Validate managed configuration and release the pool on shutdown."""
     await configure_logfire()
     database_url = await get_managed_database_url(

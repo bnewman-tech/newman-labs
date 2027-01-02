@@ -22,7 +22,7 @@ from apps.labs.rate_limiting import (
 def freeze_monotonic(monkeypatch: pytest.MonkeyPatch) -> dict[str, float]:
     """Drive fixed windows from a deterministic clock."""
     clock = {"now": 1_000.0}
-    monkeypatch.setattr(rate_limiting.time, "monotonic", lambda: clock["now"])
+    monkeypatch.setattr(rate_limiting, "time", SimpleNamespace(monotonic=lambda: clock["now"]))
     return clock
 
 

@@ -31,19 +31,14 @@ DOCUMENT_ID = UUID("f909d5d9-a23c-44d3-b92d-e59aee4c8498")
 FLOW_RUN_ID = UUID("08f78d8a-2418-4e65-991f-76b606770799")
 
 
-@pytest.fixture(autouse=True)
-def configure_invoice_extraction_access(monkeypatch: pytest.MonkeyPatch) -> None:
+pytestmark = pytest.mark.usefixtures("configure_invoice_extraction_access")
+
+
+@pytest.fixture
+def configure_invoice_extraction_access() -> None:
     """Provide the valid test passcode without storing a raw secret in app state."""
-    monkeypatch.setattr(
-        app.state,
-        "invoice_parser_access_token",
-        create_passcode_token(passcode="newman-test-passcode"),
-    )
-    monkeypatch.setattr(
-        app.state,
-        "invoice_parser_job_signing_key",
-        SecretStr("newman-test-job-signing-key"),
-    )
+    app.state.invoice_parser_access_token = create_passcode_token(passcode="newman-test-passcode")
+    app.state.invoice_parser_job_signing_key = SecretStr("newman-test-job-signing-key")
 
 
 def job_access_token() -> str:

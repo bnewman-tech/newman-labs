@@ -16,7 +16,7 @@ uv run library-skills --all --yes
 cp .env.example .env
 uv run python -m libs.database.scripts.migrate_managed
 uv run python -m libs.dbt.scripts.run_dbt --managed build
-uv run fastapi dev
+uv run --group documents fastapi dev
 ```
 
 The local `.env` contains only `PREFECT_API_URL` and `PREFECT_API_KEY`.
@@ -46,7 +46,7 @@ Place test PDFs in the ignored `libs/docling/artifacts/` directory to inspect lo
 Docling output:
 
 ```bash
-uv run python -m libs.docling.scripts.convert_pdf
+uv run --group documents python -m libs.docling.scripts.convert_pdf
 ```
 
 The live AI smoke matrix sends one paid request to every approved model. Each run
@@ -63,7 +63,7 @@ uv run python -m libs.pydantic_ai_core.scripts.smoke_model_matrix
 uv run ruff format --check .
 uv run ruff check .
 uv run ty check --error all
-uv run pytest -m "not integration"
+uv run --all-groups pytest -m "not integration"
 ```
 
 Integration tests require a disposable PostgreSQL database whose name ends in

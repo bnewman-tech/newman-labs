@@ -39,7 +39,10 @@ class BlobBody:
         self.closed = True
 
 
-@pytest.fixture(autouse=True)
+pytestmark = pytest.mark.usefixtures("configure_blob_storage")
+
+
+@pytest.fixture
 def configure_blob_storage(monkeypatch: pytest.MonkeyPatch) -> AsyncMock:
     """Configure harmless storage credentials for every CRUD test."""
     secrets = {

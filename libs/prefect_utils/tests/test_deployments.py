@@ -23,7 +23,7 @@ async def test_reconcile_prefect_deployments_removes_owned_stale_state(
     configuration_path = tmp_path / "prefect.yaml"
     async with aiofiles.open(configuration_path, "w") as file:
         await file.write(
-            """prefect-version: 3.8.3
+            """prefect-version: 3.10.0
 deployments:
   - name: houston-311-daily-prod
     version: "{{ $GITHUB_SHA }}"
@@ -123,7 +123,7 @@ async def test_verify_prefect_deployments_requires_the_exact_release_contract(
     configuration_path = tmp_path / "prefect.yaml"
     async with aiofiles.open(configuration_path, "w") as file:
         await file.write(
-            """prefect-version: 3.8.3
+            """prefect-version: 3.10.0
 deployments:
   - name: houston-311-daily-prod
     version: "{{ $GITHUB_SHA }}"

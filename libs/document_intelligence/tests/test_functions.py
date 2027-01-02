@@ -56,7 +56,10 @@ class DocumentScenario:
     stored: StoredDocumentArtifacts
 
 
-@pytest.fixture(autouse=True)
+pytestmark = pytest.mark.usefixtures("disable_logfire_spans")
+
+
+@pytest.fixture
 def disable_logfire_spans(monkeypatch: pytest.MonkeyPatch) -> None:
     """Keep unit tests independent from runtime Logfire configuration."""
     monkeypatch.setattr(functions.logfire, "span", Mock(return_value=nullcontext()))

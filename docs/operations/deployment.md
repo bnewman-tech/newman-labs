@@ -81,6 +81,12 @@ tag, but rejects digest-qualified image references before a run starts. The
 provider owns the base image; the release commit and locked Python dependencies
 remain pinned through the managed pull steps.
 
+FastAPI Cloud, both Houston flows and retention cleanup use the default install.
+The web app checks uploads with YARA before staging them. Only
+`invoice-extraction-prod` adds the `documents` group for scanning, PDF conversion
+and local embeddings. CI checks that the default install can load the app and
+all flow definitions, then audits the default dependencies and `documents` together.
+
 The protected GitHub `prod` environment contains only release control-plane
 credentials. FastAPI Cloud contains `ENVIRONMENT=prod` plus the Prefect bootstrap
 URL and key. Application credentials remain in named Prefect Secret blocks.
