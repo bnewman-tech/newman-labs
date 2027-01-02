@@ -1,0 +1,19 @@
+.github/workflows/pr-checker.yml
+  s_82063af29e0531::t_88398ec148de57 15-16,43-44,49-50,102-137
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "dc71a5fc3b5120fb69f9dd2b23594f3ba07154b1",
+  "prompts": {},
+  "sessions": {
+    "s_82063af29e0531": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2d311-f3a9-78d1-acdd-da7f5832ee54",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Brian Newman <60909819+bnewman-tech@users.noreply.github.com>"
+    }
+  }
+}
