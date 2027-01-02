@@ -12,8 +12,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verify:
-    name: Verify pull request
+  tests:
+    name: Application and database tests
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:
@@ -40,12 +40,14 @@ jobs:
       PGUSER: postgres
 
     steps:
-      - name: Check out repository
+      - &checkout
+        name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Set up Python and uv
+      - &setup-uv
+        name: Set up Python and uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.13"
@@ -71,11 +73,6 @@ jobs:
       - name: Install locked dependencies
         run: uv sync --locked --all-groups
 
-      - name: Audit GitHub Actions
-        run: uv run --no-sync zizmor --strict-collection --min-severity=low --format=github .
-        env:
-          GH_TOKEN: ${{ github.token }}
-
       - name: Check Python formatting
         run: uv run --no-sync ruff format --check .
 
@@ -84,15 +81,6 @@ jobs:
 
       - name: Type-check all rules
         run: uv run --no-sync ty check --error all
-
-      - name: Audit locked production dependencies
-        run: |
-          uv export --quiet --locked --no-dev --group documents --no-emit-project \
-            --output-file /tmp/newman-labs-requirements.txt
-          uv run --no-sync pip-audit \
-            --requirement /tmp/newman-labs-requirements.txt \
-            --disable-pip \
-            --progress-spinner off
 
       - name: Apply database migrations
         run: uv run --no-sync alembic upgrade head
@@ -111,3 +99,39 @@ jobs:
           uv run --no-sync alembic downgrade base
           uv run --no-sync alembic upgrade head
           uv run --no-sync alembic check
+
+  security:
+    name: Security audits
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - *setup-uv
+      - name: Install locked audit tools
+        run: uv sync --locked --only-group dev
+
+      - name: Audit GitHub Actions
+        run: uv run --no-sync zizmor --strict-collection --min-severity=low --format=github .
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Audit locked production dependencies
+        run: |
+          uv export --quiet --locked --no-dev --group documents --no-emit-project \
+            --output-file /tmp/newman-labs-requirements.txt
+          uv run --no-sync pip-audit \
+            --requirement /tmp/newman-labs-requirements.txt \
+            --disable-pip \
+            --progress-spinner off
+
+  verify:
+    name: Verify pull request
+    needs: [tests, security]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require both jobs to pass
+        run: |
+          test "${{ needs.tests.result }}" = success
+          test "${{ needs.security.result }}" = success
