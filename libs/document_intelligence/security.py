@@ -35,7 +35,6 @@ DOCUMENT_SECURITY_SCAN_TIMEOUT_SECONDS = 120
 DOCUMENT_SECURITY_SCAN_SLOTS = 1
 DOCUMENT_SECURITY_PREFLIGHT_SLOTS = 2
 DOCUMENT_SECURITY_SCANNER_NAME = "doc_firewall"
-DOCUMENT_SECURITY_SCANNER_VERSION = version("doc-firewall")
 DOCUMENT_SECURITY_YARA_RULES = Path(__file__).parent / "vendor" / "doc_firewall" / "document_malware.yar"
 DOCLING_COMPILE_TORCH_MODELS_ENV = "DOCLING_INFERENCE_COMPILE_TORCH_MODELS"
 yara = import_module("yara")
@@ -93,6 +92,7 @@ def _scan_document(
 ) -> DocumentSecurityScan:
     """Scan in one reusable process and replace that process after a timeout."""
     global _security_scan_connection, _security_scan_process  # ruff: ignore[global-statement]
+    scanner_version = version("doc-firewall")
     with _security_scan_lock:
         if _security_scan_process is None or not _security_scan_process.is_alive():
             if _security_scan_process is not None:
@@ -125,7 +125,7 @@ def _scan_document(
             _security_scan_process = None
             return DocumentSecurityScan(
                 scanner_name=DOCUMENT_SECURITY_SCANNER_NAME,
-                scanner_version=DOCUMENT_SECURITY_SCANNER_VERSION,
+                scanner_version=scanner_version,
                 verdict=SecurityVerdict.TIMEOUT,
             )
         except Exception:  # ruff: ignore[catch-exception-or-base-exception] - infrastructure fails closed.
@@ -137,13 +137,14 @@ def _scan_document(
             _security_scan_process = None
             return DocumentSecurityScan(
                 scanner_name=DOCUMENT_SECURITY_SCANNER_NAME,
-                scanner_version=DOCUMENT_SECURITY_SCANNER_VERSION,
+                scanner_version=scanner_version,
                 verdict=SecurityVerdict.ERROR,
             )
 
 
 def _scan_document_process(*, connection: Connection) -> None:
     """Scan every received document with one child-process Scanner."""
+    scanner_version = version("doc-firewall")
     previous_compile_setting = os.environ.get(DOCLING_COMPILE_TORCH_MODELS_ENV)
     os.environ[DOCLING_COMPILE_TORCH_MODELS_ENV] = "false"
     if multiprocessing.parent_process() is not None:
@@ -165,7 +166,7 @@ def _scan_document_process(*, connection: Connection) -> None:
                     connection.send(
                         DocumentSecurityScan(
                             scanner_name=DOCUMENT_SECURITY_SCANNER_NAME,
-                            scanner_version=DOCUMENT_SECURITY_SCANNER_VERSION,
+                            scanner_version=scanner_version,
                             verdict=SecurityVerdict.BLOCK,
                             risk_score=1.0,
                             findings=sorted({f"YARA Rule Match: {match.rule}" for match in yara_matches}),
@@ -204,7 +205,7 @@ def _scan_document_process(*, connection: Connection) -> None:
                 connection.send(
                     DocumentSecurityScan(
                         scanner_name=DOCUMENT_SECURITY_SCANNER_NAME,
-                        scanner_version=DOCUMENT_SECURITY_SCANNER_VERSION,
+                        scanner_version=scanner_version,
                         verdict=SecurityVerdict(report.verdict.value.lower()),
                         risk_score=report.risk_score,
                         findings=sorted({finding.title for finding in report.findings}),
@@ -214,7 +215,7 @@ def _scan_document_process(*, connection: Connection) -> None:
                 connection.send(
                     DocumentSecurityScan(
                         scanner_name=DOCUMENT_SECURITY_SCANNER_NAME,
-                        scanner_version=DOCUMENT_SECURITY_SCANNER_VERSION,
+                        scanner_version=scanner_version,
                         verdict=SecurityVerdict.ERROR,
                     )
                 )

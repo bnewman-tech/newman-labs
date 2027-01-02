@@ -52,6 +52,22 @@ jobs:
           enable-cache: true
           version: "0.14.0"
 
+      - name: Check the default runtime without document processing
+        run: |
+          uv sync --locked --no-dev
+          uv run --no-sync python - <<'PYTHON'
+          import asyncio
+          from importlib.util import find_spec
+
+          import apps.labs.main
+          from libs.prefect_utils.deployments.functions import configured_prefect_deployments, load_prefect_configuration
+
+          config = asyncio.run(load_prefect_configuration())
+          asyncio.run(configured_prefect_deployments(configuration=config))
+          for module in ("PIL", "docling", "doc_firewall", "torch", "torchvision", "cv2", "onnxruntime", "sentence_transformers"):
+              assert find_spec(module) is None, module
+          PYTHON
+
       - name: Install locked dependencies
         run: uv sync --locked --all-groups
 
@@ -71,7 +87,7 @@ jobs:
 
       - name: Audit locked production dependencies
         run: |
-          uv export --quiet --locked --no-dev --no-emit-project \
+          uv export --quiet --locked --no-dev --group documents --no-emit-project \
             --output-file /tmp/newman-labs-requirements.txt
           uv run --no-sync pip-audit \
             --requirement /tmp/newman-labs-requirements.txt \

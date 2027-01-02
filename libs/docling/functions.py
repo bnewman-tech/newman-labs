@@ -12,7 +12,6 @@ from typing import TYPE_CHECKING
 import aiofiles
 
 from libs.core.logger import configure_ml_library_logging
-from libs.docling.schemas import DoclingConversion
 from libs.docling.settings import (
     PDF_CONVERSION_TIMEOUT_SECONDS,
     PDF_MAX_FILE_SIZE_BYTES,
@@ -21,6 +20,8 @@ from libs.docling.settings import (
 
 if TYPE_CHECKING:
     from docling.document_converter import DocumentConverter
+
+    from libs.docling.schemas import DoclingConversion
 
 _conversion_slots = asyncio.Semaphore(1)
 _conversion_tasks: set[asyncio.Task[DoclingConversion]] = set()
@@ -62,8 +63,9 @@ def _get_pdf_converter() -> DocumentConverter:
         enable_remote_services=False,
         do_ocr=True,
         ocr_options=RapidOcrOptions(
-            backend="torch",
-            lang=["english"],
+            # PyTorch 2.16 rejects RapidOCR legacy checkpoints with safe loading enabled.
+            backend="onnxruntime",
+            lang=["en"],
             rapidocr_params={"Global.log_level": "error"},
         ),
         # Short-lived managed CPU workers should not pay TorchInductor's compile
@@ -91,6 +93,8 @@ def _convert_pdf(
     from docling.datamodel.document import (  # ruff: ignore[import-outside-top-level] - Imported with the cached converter on first use.
         DocumentStream,
     )
+
+    from libs.docling.schemas import DoclingConversion  # ruff: ignore[import-outside-top-level] - Requires the documents group.
 
     result = _get_pdf_converter().convert(
         source=DocumentStream(name=filename, stream=BytesIO(content)),

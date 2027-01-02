@@ -42,7 +42,7 @@ source .venv/bin/activate
 uv run library-skills --all --yes
 cp .env.example .env
 uv run python -m libs.database.scripts.migrate_managed
-uv run fastapi dev
+uv run --group documents fastapi dev
 uv run python -m libs.dbt.scripts.run_dbt --managed build
 ```
 
@@ -76,7 +76,7 @@ boundary loads only the credential it consumes. The local `.env` contains only
 uv run ruff format --check .
 uv run ruff check .
 uv run ty check --error all
-uv run pytest -m "not integration"
+uv run --all-groups pytest -m "not integration"
 uv run alembic check
 uv run python -m libs.dbt.scripts.run_dbt build
 ```

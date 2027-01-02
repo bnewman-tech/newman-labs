@@ -49,8 +49,9 @@ def test_pdf_converter_uses_local_text_and_table_pipeline() -> None:
     assert pipeline_options.enable_remote_services is False
     assert pipeline_options.do_ocr is True
     assert isinstance(pipeline_options.ocr_options, RapidOcrOptions)
-    assert pipeline_options.ocr_options.backend == "torch"
-    assert pipeline_options.ocr_options.lang == ["english"]
+    assert pipeline_options.ocr_options.backend == "onnxruntime"
+    assert version("onnxruntime")
+    assert pipeline_options.ocr_options.lang == ["en"]
     assert pipeline_options.ocr_options.rapidocr_params == {"Global.log_level": "error"}
     assert pipeline_options.do_table_structure is True
     assert isinstance(pipeline_options.layout_options, LayoutObjectDetectionOptions)
