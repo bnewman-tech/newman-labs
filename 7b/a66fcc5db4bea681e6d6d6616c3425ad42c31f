@@ -1,0 +1,43 @@
+.github/workflows/pr-checker.yml
+  s_82063af29e0531::t_8fd5ba03afb00f 55-70,90
+README.md
+  s_82063af29e0531::t_04c8b6bd593101 45,79
+docs/operations/deployment.md
+  s_82063af29e0531::t_f2b6f084cb6e91 84-89
+docs/operations/development.md
+  s_82063af29e0531::t_200374a85f398e 19,49,66
+labs/invoice_parser/README.md
+  s_82063af29e0531::t_5d5e403149ad4c 44
+libs/docling/functions.py
+  s_82063af29e0531::t_038759fcb3092e 24-25,66-68,97-98
+libs/docling/tests/test_functions.py
+  s_82063af29e0531::t_34b090d407eb43 52-54
+libs/document_intelligence/security.py
+  s_82063af29e0531::t_6d4507bc47d8c3 95,128,140,147,169,208,218
+libs/document_intelligence/tests/test_security.py
+  s_82063af29e0531::t_b3d33663acc354 6,258,288,332
+libs/prefect_utils/tests/test_configuration.py
+  s_82063af29e0531::t_60483bca16d712 4,6,17,40-54
+prefect.yaml
+  s_82063af29e0531::t_78091dd65f08c6 9-10,18,29-35
+pyproject.toml
+  s_82063af29e0531::t_55f57826ccd287 22,32-39
+uv.lock
+  s_82063af29e0531::t_29aef49bb2b730 874-878,975-978,1191-1199,2215,2240-2249,2266,2289-2296,2350-2369
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7ba66fcc5db4bea681e6d6d6616c3425ad42c31f",
+  "prompts": {},
+  "sessions": {
+    "s_82063af29e0531": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2d311-f3a9-78d1-acdd-da7f5832ee54",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Brian Newman <60909819+bnewman-tech@users.noreply.github.com>"
+    }
+  }
+}
